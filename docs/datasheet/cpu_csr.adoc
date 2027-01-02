@@ -702,7 +702,7 @@ events is observed (logical OR). Note that the counter will only increment by 1 
 | 9   | `HPMCNT_EVENT_ICMISS`   | r/w | <<_instruction_cache_icache>> miss; hardwired to zero if i-cache not enabled; increases the `HPMCNT_EVENT_WAIT_DIS` event by the number of cycles required for cache reload
 | 8   | `HPMCNT_EVENT_STORE`    | r/w | executed memory store operation (read-modify-write AMOs are counted as 1x load + 1x store operation)
 | 7   | `HPMCNT_EVENT_LOAD`     | r/w | executed memory load operation (read-modify-write AMOs are counted as 1x load + 1x store operation)
-| 6   | `HPMCNT_EVENT_DELTA`    | r/w | executed control flow transfer (jump, taken branch, trap entry/exit)
+| 6   | `HPMCNT_EVENT_DELTA`    | r/w | executed control flow transfer (jump/call, taken branch, trap entry/exit)
 | 5   | `HPMCNT_EVENT_WAIT_LSU` | r/w | memory/bus/cache/etc. delay/wait cycle while executing any load/store operation (caused by a data bus wait cycle; due to a cache miss or bus congestion)
 | 4   | `HPMCNT_EVENT_WAIT_ALU` | r/w | wait cycle caused by a _multi-cycle_ <<_cpu_arithmetic_logic_unit>> operation (e.g. bit-serial shift)
 | 3   | `HPMCNT_EVENT_WAIT_DIS` | r/w | instruction dispatch wait cycle (wait for instruction prefetch-buffer refill); caused by a fence instruction, a control flow transfer or a instruction fetch bus wait cycle (due to a cache miss or bus congestion)
