@@ -279,7 +279,7 @@ begin
       exec.ci    <= '0';
       exec.pc    <= BOOT_ADDR(31 downto 2) & "00"; -- 32-bit-aligned boot address
       exec.pc2   <= BOOT_ADDR(31 downto 2) & "00";
-      exec.delta <= '1';
+      exec.delta <= '1'; -- reset is a delta (from "somewhere")
       fenced     <= '1';
     elsif rising_edge(clk_i) then
       ctrl   <= ctrl_nxt;
@@ -367,6 +367,7 @@ begin
 
       when S_DISPATCH => -- wait for ISSUE ENGINE to emit a valid instruction word
       -- ------------------------------------------------------------
+        exec_nxt.delta <= '0';
         -- prepare PC increment (pc2 in S_EXECUTE state) --
         ctrl_nxt.alu_opa_mux <= '1'; -- opa = current PC
         ctrl_nxt.alu_opb_mux <= '1'; -- opb = immediate = +2/+4
@@ -419,8 +420,7 @@ begin
 
       when S_EXECUTE => -- decode and prepare execution (FSM will be here for exactly 1 cycle in any case)
       -- ------------------------------------------------------------
-        exec_nxt.pc2   <= alu_add_i(31 downto 1) & '0'; -- next PC = PC + immediate
-        exec_nxt.delta <= '0';
+        exec_nxt.pc2 <= alu_add_i(31 downto 1) & '0'; -- next PC = PC + immediate
         case opcode_v is
 
           -- register/immediate ALU operation --
@@ -656,17 +656,17 @@ begin
 
   -- Counter Events -------------------------------------------------------------------------
   -- -------------------------------------------------------------------------------------------
-  cnt_event(cnt_event_cy_c)       <= '0' when (exec.state = S_SLEEP)                                     else '1'; -- active cycle
-  cnt_event(cnt_event_ir_c)       <= '1' when (retired = '1')                                            else '0'; -- retired instr.
-  cnt_event(cnt_event_ci_c)       <= '1' when (retired = '1') and (exec.ci = '1')                        else '0'; -- retired compressed instr.
-  cnt_event(cnt_event_wait_dis_c) <= '1' when (exec.state = S_DISPATCH) and (frontend_i.valid = '0')     else '0'; -- instruction dispatch wait
-  cnt_event(cnt_event_wait_alu_c) <= '1' when (exec.state = S_ALU_WAIT)                                  else '0'; -- multi-cycle ALU wait
-  cnt_event(cnt_event_wait_lsu_c) <= '1' when (ctrl.lsu_req = '0') and (exec.state = S_MEM_RSP)          else '0'; -- load/store memory wait
-  cnt_event(cnt_event_delta_c)    <= '1' when (ctrl.if_reset = '1') and (exec.delta = '1')               else '0'; -- control flow transfer
-  cnt_event(cnt_event_load_c)     <= '1' when (ctrl.lsu_req = '1') and (ctrl.lsu_rd = '1')               else '0'; -- memory load
-  cnt_event(cnt_event_store_c)    <= '1' when (ctrl.lsu_req = '1') and (ctrl.lsu_wr = '1')               else '0'; -- memory store
-  cnt_event(cnt_event_icmiss_c)   <= '1' when (cache_miss(0) = '1')                                      else '0'; -- i-cache miss
-  cnt_event(cnt_event_dcmiss_c)   <= '1' when (cache_miss(1) = '1')                                      else '0'; -- d-cache miss
+  cnt_event(cnt_event_cy_c)       <= '1' when (exec.state /= S_SLEEP)                                else '0'; -- active cycle
+  cnt_event(cnt_event_ir_c)       <= '1' when (retired = '1')                                        else '0'; -- retired instr.
+  cnt_event(cnt_event_ci_c)       <= '1' when (retired = '1') and (exec.ci = '1')                    else '0'; -- retired compressed instr.
+  cnt_event(cnt_event_wait_dis_c) <= '1' when (exec.state = S_DISPATCH) and (frontend_i.valid = '0') else '0'; -- instruction dispatch wait
+  cnt_event(cnt_event_wait_alu_c) <= '1' when (exec.state = S_ALU_WAIT)                              else '0'; -- multi-cycle ALU wait
+  cnt_event(cnt_event_wait_lsu_c) <= '1' when (ctrl.lsu_req = '0') and (exec.state = S_MEM_RSP)      else '0'; -- load/store memory wait
+  cnt_event(cnt_event_delta_c)    <= '1' when (exec.delta = '1')                                     else '0'; -- control flow transfer
+  cnt_event(cnt_event_load_c)     <= '1' when (ctrl.lsu_req = '1') and (ctrl.lsu_rd = '1')           else '0'; -- memory load
+  cnt_event(cnt_event_store_c)    <= '1' when (ctrl.lsu_req = '1') and (ctrl.lsu_wr = '1')           else '0'; -- memory store
+  cnt_event(cnt_event_icmiss_c)   <= '1' when (cache_miss(0) = '1')                                  else '0'; -- i-cache miss
+  cnt_event(cnt_event_dcmiss_c)   <= '1' when (cache_miss(1) = '1')                                  else '0'; -- d-cache miss
 
   -- cache miss event synchronizer --
   cache_misses: process(rstn_i, clk_i)
