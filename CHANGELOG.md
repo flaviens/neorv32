@@ -31,6 +31,7 @@ mimpid = 0x01040312 -> Version 01.04.03.12 -> v1.4.3.12
 
 | Date | Version | Comment | Ticket |
 |:----:|:-------:|:--------|:------:|
+| 02.01.2026 | 1.14.0.8 | :bug: fix hpm & trace condition for "delta" (jump/call/branch/trap) | [#1759](https://github.com/stnolting/neorv32/pull/1759) |
 | 02.01.2026 | 1.14.0.7 | SMC: block data access while initializing; extend max data access latency to 4096 cycles | [#1753](https://github.com/stnolting/neorv32/pull/1753) |
 | 30.12.2026 | 1.14.0.6 | rework XBUS CYC handling, AXI bridge reset and external reset output(s) | [#1757](https://github.com/stnolting/neorv32/pull/1757) |
 | 30.12.2026 | 1.14.0.5 | :bug: fix `ebreak` trap value in `mtval` (has to be zero in any case) | [#1751](https://github.com/stnolting/neorv32/pull/1751) |
